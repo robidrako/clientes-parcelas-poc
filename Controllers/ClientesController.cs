@@ -1,12 +1,14 @@
 ﻿// Controllers/ClientesController.cs
-using Microsoft.AspNetCore.Mvc;
 using ClientesAPI.DTOs;
 using ClientesAPI.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ClientesAPI.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[AllowAnonymous]   // ← Proteger todo el controlador
 [Produces("application/json")]
 public class ClientesController : ControllerBase
 {
@@ -28,6 +30,7 @@ public class ClientesController : ControllerBase
     /// <param name="sortDescending">Orden descendente (default: true)</param>
     /// <returns>Lista paginada de clientes</returns>
     [HttpGet("paged")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(PagedResponse<ClienteResponseDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResponse<ClienteResponseDto>>> GetPaged(
         [FromQuery] int pageNumber = 1,
@@ -51,6 +54,7 @@ public class ClientesController : ControllerBase
 
     // Mantener el endpoint original para compatibilidad
     [HttpGet]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(IEnumerable<ClienteResponseDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<ClienteResponseDto>>> GetAll()
     {
@@ -89,6 +93,7 @@ public class ClientesController : ControllerBase
     /// <response code="201">Cliente creado exitosamente</response>
     /// <response code="400">Datos inválidos o email duplicado</response>
     [HttpPost]
+    [Authorize(Roles = "Admin")]  // ← Solo Admin puede crear
     [ProducesResponseType(typeof(ClienteResponseDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ClienteResponseDto>> Create([FromBody] ClienteCreateDto createDto)
@@ -144,6 +149,7 @@ public class ClientesController : ControllerBase
     /// <response code="204">Cliente eliminado exitosamente</response>
     /// <response code="404">Cliente no encontrado</response>
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]  // ← Solo Admin puede eliminar
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(int id)
